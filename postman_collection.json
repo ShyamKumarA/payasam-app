@@ -1,0 +1,523 @@
+{
+  "info": {
+    "name": "Vishu Payasam Delivery Management System",
+    "_postman_id": "payasam-delivery-api-collection",
+    "description": "Complete API collection for the Vishu Payasam Delivery Management System. \n\n**Setup:**\n1. Set `baseUrl` variable to `http://localhost:3000`\n2. Run `POST /auth/login` — the token is auto-saved to `authToken` variable\n3. All protected routes use `authToken` automatically via collection-level auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" },
+    { "key": "orderId", "value": "1", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" },
+    { "key": "areaId", "value": "1", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data.token) {",
+                  "  pm.collectionVariables.set('authToken', res.data.token);",
+                  "  console.log('Token saved:', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"9999999999\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "description": "Login with phone + password. Token is auto-saved to `authToken` collection variable."
+          },
+          "response": [
+            {
+              "name": "Login Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Admin\",\n      \"phone\": \"9999999999\",\n      \"role\": \"ADMIN\",\n      \"area_id\": null,\n      \"created_at\": \"2024-01-01T00:00:00.000Z\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Areas",
+      "item": [
+        {
+          "name": "Create Area",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thrissur East\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/areas", "host": ["{{baseUrl}}"], "path": ["areas"] },
+            "description": "Create a new delivery area. Requires ADMIN role."
+          },
+          "response": [
+            {
+              "name": "Create Area Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Thrissur East\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Areas",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/areas", "host": ["{{baseUrl}}"], "path": ["areas"] },
+            "description": "Get all areas. Accessible by any authenticated user."
+          },
+          "response": [
+            {
+              "name": "List Areas Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    { \"id\": 1, \"name\": \"Thrissur East\" },\n    { \"id\": 2, \"name\": \"Thrissur West\" }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create Delivery User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data.id) {",
+                  "  pm.collectionVariables.set('userId', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rajan Kumar\",\n  \"phone\": \"9876543210\",\n  \"password\": \"delivery123\",\n  \"area_id\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "description": "Create a delivery user. Requires ADMIN role. `area_id` is optional."
+          },
+          "response": [
+            {
+              "name": "Create User Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Rajan Kumar\",\n    \"phone\": \"9876543210\",\n    \"role\": \"DELIVERY\",\n    \"area_id\": 1,\n    \"created_at\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "description": "List all delivery users with their assigned area. Requires ADMIN role."
+          },
+          "response": [
+            {
+              "name": "List Users Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 2,\n      \"name\": \"Rajan Kumar\",\n      \"phone\": \"9876543210\",\n      \"role\": \"DELIVERY\",\n      \"area_id\": 1,\n      \"created_at\": \"2024-01-01T00:00:00.000Z\",\n      \"area\": { \"id\": 1, \"name\": \"Thrissur East\" }\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Single Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data.id) {",
+                  "  pm.collectionVariables.set('orderId', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sl_no\": 1,\n  \"customer_name\": \"Suresh Nair\",\n  \"phone\": \"9876500001\",\n  \"house_number\": \"TC 12/345\",\n  \"area_id\": 1,\n  \"leaf_no\": \"L001\",\n  \"quantity\": \"1L\",\n  \"total_amount\": 250,\n  \"advance_paid\": 50,\n  \"remarks\": \"Near temple\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Create a single order. Requires ADMIN role.\n\n`quantity` must be `1L` or `500ml`.\n`advance_paid` defaults to 0.\n`balance_amount` is auto-calculated."
+          },
+          "response": [
+            {
+              "name": "Create Order Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"sl_no\": 1,\n    \"customer_name\": \"Suresh Nair\",\n    \"phone\": \"9876500001\",\n    \"house_number\": \"TC 12/345\",\n    \"area_id\": 1,\n    \"leaf_no\": \"L001\",\n    \"quantity\": \"1L\",\n    \"total_amount\": \"250.00\",\n    \"advance_paid\": \"50.00\",\n    \"balance_amount\": \"200.00\",\n    \"remarks\": \"Near temple\",\n    \"delivery_status\": \"PENDING\",\n    \"payment_status\": \"PENDING\",\n    \"assigned_to\": null,\n    \"created_at\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk Create Orders",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orders\": [\n    {\n      \"sl_no\": 2,\n      \"customer_name\": \"Meera Pillai\",\n      \"phone\": \"9876500002\",\n      \"house_number\": \"TC 14/100\",\n      \"area_id\": 1,\n      \"leaf_no\": \"L002\",\n      \"quantity\": \"500ml\",\n      \"total_amount\": 130,\n      \"advance_paid\": 0\n    },\n    {\n      \"sl_no\": 3,\n      \"customer_name\": \"Arun Menon\",\n      \"phone\": \"9876500003\",\n      \"house_number\": \"TC 15/200\",\n      \"area_id\": 2,\n      \"leaf_no\": \"L003\",\n      \"quantity\": \"1L\",\n      \"total_amount\": 250,\n      \"advance_paid\": 100,\n      \"remarks\": \"Call before delivery\"\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders/bulk", "host": ["{{baseUrl}}"], "path": ["orders", "bulk"] },
+            "description": "Bulk insert multiple orders in one request. Requires ADMIN role."
+          },
+          "response": [
+            {
+              "name": "Bulk Create Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    { \"id\": 2, \"sl_no\": 2, \"customer_name\": \"Meera Pillai\", \"delivery_status\": \"PENDING\", \"payment_status\": \"PENDING\" },\n    { \"id\": 3, \"sl_no\": 3, \"customer_name\": \"Arun Menon\", \"delivery_status\": \"PENDING\", \"payment_status\": \"PENDING\" }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "List All Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Page number (default: 1)" },
+                { "key": "limit", "value": "20", "description": "Items per page (default: 20)" },
+                { "key": "area_id", "value": "", "description": "Filter by area ID", "disabled": true },
+                { "key": "delivery_status", "value": "", "description": "PENDING | DELIVERED | FAILED", "disabled": true },
+                { "key": "payment_status", "value": "", "description": "PENDING | PARTIAL | PAID", "disabled": true },
+                { "key": "assigned_to", "value": "", "description": "Filter by delivery user ID", "disabled": true }
+              ]
+            },
+            "description": "List all orders with pagination and optional filters. Requires ADMIN role.\n\n**Query params:**\n- `page` — page number\n- `limit` — items per page\n- `area_id` — filter by area\n- `delivery_status` — PENDING | DELIVERED | FAILED\n- `payment_status` — PENDING | PARTIAL | PAID\n- `assigned_to` — filter by delivery user ID"
+          },
+          "response": [
+            {
+              "name": "List Orders Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [...],\n  \"meta\": {\n    \"total\": 50,\n    \"page\": 1,\n    \"limit\": 20,\n    \"totalPages\": 3\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Orders - Filter by Area",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders?area_id={{areaId}}&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "area_id", "value": "{{areaId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Filter orders by area ID."
+          }
+        },
+        {
+          "name": "List Orders - Filter by Delivery Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders?delivery_status=PENDING&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "delivery_status", "value": "PENDING" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Filter orders by delivery status: PENDING | DELIVERED | FAILED"
+          }
+        },
+        {
+          "name": "List Orders - Filter by Assigned User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders?assigned_to={{userId}}&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "assigned_to", "value": "{{userId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Filter orders assigned to a specific delivery user."
+          }
+        },
+        {
+          "name": "Assign Orders to Delivery User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_ids\": [1, 2, 3],\n  \"user_id\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders/assign", "host": ["{{baseUrl}}"], "path": ["orders", "assign"] },
+            "description": "Assign one or more orders to a delivery user. Requires ADMIN role."
+          },
+          "response": [
+            {
+              "name": "Assign Orders Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"affected\": 3\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Orders (Delivery User)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders/my", "host": ["{{baseUrl}}"], "path": ["orders", "my"] },
+            "description": "Get all orders assigned to the currently logged-in delivery user. Requires DELIVERY or ADMIN role."
+          },
+          "response": [
+            {
+              "name": "My Orders Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"customer_name\": \"Suresh Nair\",\n      \"house_number\": \"TC 12/345\",\n      \"quantity\": \"1L\",\n      \"total_amount\": \"250.00\",\n      \"balance_amount\": \"200.00\",\n      \"delivery_status\": \"PENDING\",\n      \"payment_status\": \"PENDING\",\n      \"area\": { \"id\": 1, \"name\": \"Thrissur East\" }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}"] },
+            "description": "Get full order details including area, assigned user, payments, and delivery logs."
+          },
+          "response": [
+            {
+              "name": "Get Order Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"sl_no\": 1,\n    \"customer_name\": \"Suresh Nair\",\n    \"phone\": \"9876500001\",\n    \"house_number\": \"TC 12/345\",\n    \"leaf_no\": \"L001\",\n    \"quantity\": \"1L\",\n    \"total_amount\": \"250.00\",\n    \"advance_paid\": \"50.00\",\n    \"balance_amount\": \"200.00\",\n    \"remarks\": \"Near temple\",\n    \"delivery_status\": \"PENDING\",\n    \"payment_status\": \"PENDING\",\n    \"area\": { \"id\": 1, \"name\": \"Thrissur East\" },\n    \"assignedUser\": { \"id\": 2, \"name\": \"Rajan Kumar\" },\n    \"payments\": [],\n    \"deliveryLogs\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Delivery Status - DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "description": "Mark an order as DELIVERED. Requires DELIVERY or ADMIN role. A delivery log entry is created automatically."
+          },
+          "response": [
+            {
+              "name": "Update Status Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"delivery_status\": \"DELIVERED\",\n    \"payment_status\": \"PENDING\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Delivery Status - FAILED",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FAILED\",\n  \"reason\": \"Customer not available at home\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "description": "Mark an order as FAILED with a reason. Requires DELIVERY or ADMIN role."
+          },
+          "response": [
+            {
+              "name": "Update Status Failed",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"delivery_status\": \"FAILED\",\n    \"payment_status\": \"PENDING\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Collect Payment - CASH",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 1,\n  \"amount\": 100,\n  \"method\": \"CASH\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "description": "Collect a cash payment for an order. Requires DELIVERY or ADMIN role.\n\nPayment status is auto-updated:\n- `PENDING` → no payment collected\n- `PARTIAL` → partial amount collected\n- `PAID` → full balance cleared"
+          },
+          "response": [
+            {
+              "name": "Collect Payment Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"order_id\": 1,\n    \"amount\": \"100.00\",\n    \"method\": \"CASH\",\n    \"collected_by\": 2,\n    \"created_at\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Collect Payment - GPAY",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 1,\n  \"amount\": 100,\n  \"method\": \"GPAY\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "description": "Collect a GPay payment for an order. Requires DELIVERY or ADMIN role."
+          }
+        },
+        {
+          "name": "Collect Full Balance Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 1,\n  \"amount\": 200,\n  \"method\": \"CASH\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "description": "Collect the full remaining balance. Payment status will be updated to PAID automatically."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Reports",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/dashboard", "host": ["{{baseUrl}}"], "path": ["dashboard"] },
+            "description": "Get overall system summary. Requires ADMIN role.\n\nReturns:\n- Total orders count\n- Delivered / Pending / Failed counts\n- Total amount\n- Total cash collected\n- Total GPay collected\n- Pending amount"
+          },
+          "response": [
+            {
+              "name": "Dashboard Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"totalOrders\": 50,\n    \"delivered\": 30,\n    \"pending\": 15,\n    \"failed\": 5,\n    \"totalAmount\": 12500.00,\n    \"totalCash\": 6000.00,\n    \"totalGpay\": 3500.00,\n    \"pendingAmount\": 3000.00\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Area-wise Report",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/area", "host": ["{{baseUrl}}"], "path": ["reports", "area"] },
+            "description": "Get delivery and payment summary grouped by area. Requires ADMIN role."
+          },
+          "response": [
+            {
+              "name": "Area Report Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"area_id\": 1,\n      \"area_name\": \"Thrissur East\",\n      \"total_orders\": \"20\",\n      \"delivered\": \"15\",\n      \"pending\": \"4\",\n      \"failed\": \"1\",\n      \"total_amount\": \"5000.00\",\n      \"pending_amount\": \"1200.00\"\n    },\n    {\n      \"area_id\": 2,\n      \"area_name\": \"Thrissur West\",\n      \"total_orders\": \"30\",\n      \"delivered\": \"15\",\n      \"pending\": \"11\",\n      \"failed\": \"4\",\n      \"total_amount\": \"7500.00\",\n      \"pending_amount\": \"1800.00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delivery User Performance Report",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/users", "host": ["{{baseUrl}}"], "path": ["reports", "users"] },
+            "description": "Get performance summary per delivery user. Requires ADMIN role.\n\nReturns total assigned, delivered, pending, and failed counts per user."
+          },
+          "response": [
+            {
+              "name": "User Report Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"user_id\": 2,\n      \"user_name\": \"Rajan Kumar\",\n      \"user_phone\": \"9876543210\",\n      \"total_assigned\": \"20\",\n      \"delivered\": \"15\",\n      \"pending\": \"4\",\n      \"failed\": \"1\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Check if the server is running. No authentication required."
+          },
+          "response": [
+            {
+              "name": "Health OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{ \"status\": \"ok\" }"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
